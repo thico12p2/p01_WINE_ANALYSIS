@@ -1,10 +1,29 @@
 # Análise de Vinhos Tintos (Vivino)
 
-Análise exploratória de uma base de **8.666 vinhos tintos** (`data/Red.csv`) feita com pandas, matplotlib e seaborn.
-O estudo vai do primeiro contato com os dados até um desafio de negócio: montar um catálogo inicial de 20 vinhos.
+Análise exploratória de **8.666 vinhos tintos de 30 países**, com Python, pandas, matplotlib e seaborn, terminando numa decisão de negócio: **quais 20 vinhos escolher para um catálogo inicial com bom custo-benefício?**
 
-Cada análise segue o mesmo roteiro: **pergunta**, **conceitos**, **código**, **resultado** (com a identificação dos gráficos) e **interpretação**.
-Todo o código, as saídas e os gráficos vêm do notebook [`analysis.ipynb`](analysis.ipynb).
+## Resumo
+
+**Principais descobertas**
+
+- **O preço é muito assimétrico:** a mediana é 18,20 €, mas a média é 39,15 €. Cerca de 9,5% dos vinhos são outliers de luxo (acima de 79 €), e o mais caro custa 3.410 €.
+- **Preço e nota andam juntos, mas preço não garante nota:** a correlação é moderada (r = 0,45), e 32 vinhos de até 20 € têm nota 4,3 ou mais.
+- **A popularidade não depende do preço** (r = 0,01): o maior alcance está nos vinhos acessíveis.
+- **Rankings mudam com a medida e com o tamanho da amostra:** pela média, a França é o país mais caro; pela mediana, o Líbano. No ranking de nota, países com 2 a 15 vinhos saem do topo quando se exige um mínimo de 30.
+- **Correlação não é causalidade:** os dados não mostram que subir o preço aumenta a nota; isso exigiria um experimento controlado (teste A/B).
+
+**Resultado: catálogo de 20 vinhos**
+
+- 2 países da Europa (**Itália e Portugal**) e 2 de fora (**Estados Unidos e África do Sul**), para diversificar o risco, com preço máximo de **60 €**.
+- Critérios: nota 4,0 ou mais, pelo menos 500 avaliações, safra de 2012 em diante, 1 vinho por vinícola e no máximo 2 por região.
+- 5 vinhos por país em 3 faixas de preço (entrada até 15 €, intermediário 15–40 €, superior 40–60 €), de 17 regiões.
+- O catálogo tem nota média maior que a dos 4 países em todas as faixas: **4,09 × 3,71** (entrada), **4,33 × 3,97** (intermediário) e **4,38 × 4,17** (superior).
+
+![Catálogo x vinhos dos 4 países até 60 €](imagens/7_1_selecao_do_catalogo_1.png)
+
+A lista completa dos 20 vinhos está na [tabela final](#72-tabela-final).
+
+**Limitações:** a base não tem dados de vendas (o número de avaliações foi usado como estimativa de popularidade), traz só vinhos tintos e usa preços de varejo da época da coleta.
 
 ## Sumário
 
@@ -27,7 +46,7 @@ Todo o código, as saídas e os gráficos vêm do notebook [`analysis.ipynb`](an
   - [3.4 Faixa de preço acessível](#34-faixa-de-preço-acessível)
   - [3.5 Média, mediana, moda e desvio da nota](#35-média-mediana-moda-e-desvio-da-nota)
   - [3.6 Resumo geral com describe()](#36-resumo-geral-com-describe)
-- [4. Parte 6: análise univariada (gráficos)](#4-parte-6-análise-univariada-gráficos)
+- [4. Análise univariada](#4-análise-univariada)
   - [4.1 Histograma do preço](#41-histograma-do-preço)
   - [4.2 Histograma da nota](#42-histograma-da-nota)
   - [4.3 Boxplot do preço e outliers](#43-boxplot-do-preço-e-outliers)
@@ -35,20 +54,19 @@ Todo o código, as saídas e os gráficos vêm do notebook [`analysis.ipynb`](an
   - [4.5 Vinícolas com mais vinhos (top 10)](#45-vinícolas-com-mais-vinhos-top-10)
   - [4.6 Popularidade das vinícolas](#46-popularidade-das-vinícolas)
   - [4.7 Distribuição do número de avaliações](#47-distribuição-do-número-de-avaliações)
-- [5. Parte 7: análises bivariadas](#5-parte-7-análises-bivariadas)
+- [5. Análises bivariadas](#5-análises-bivariadas)
   - [5.1 Preço × nota](#51-preço--nota)
   - [5.2 Número de avaliações × nota](#52-número-de-avaliações--nota)
   - [5.3 Preço × número de avaliações](#53-preço--número-de-avaliações)
   - [5.4 Ranking de países: média × mediana do preço](#54-ranking-de-países-média--mediana-do-preço)
   - [5.5 Ranking de países pela nota (mínimo de 30 registros)](#55-ranking-de-países-pela-nota-mínimo-de-30-registros)
-  - [5.6 Preço nos 5 países com mais registros](#56-preço-nos-5-países-com-mais-registros)
-  - [5.7 Preço por safra](#57-preço-por-safra)
-  - [5.8 Vinícolas mais bem avaliadas (mínimo de 10 registros)](#58-vinícolas-mais-bem-avaliadas-mínimo-de-10-registros)
-  - [5.9 Preço nos 5 países com mais registros (com quartis e IQR)](#59-preço-nos-5-países-com-mais-registros-com-quartis-e-iqr)
-- [6. Parte 8: correlação](#6-parte-8-correlação)
+  - [5.6 Preço por safra](#56-preço-por-safra)
+  - [5.7 Vinícolas mais bem avaliadas (mínimo de 10 registros)](#57-vinícolas-mais-bem-avaliadas-mínimo-de-10-registros)
+  - [5.8 Preço nos 5 países com mais registros](#58-preço-nos-5-países-com-mais-registros)
+- [6. Correlação](#6-correlação)
   - [6.1 Matriz de correlação (Pearson)](#61-matriz-de-correlação-pearson)
   - [6.2 Correlação × causalidade](#62-correlação--causalidade)
-- [7. Parte 9: desafio final, catálogo de 20 vinhos](#7-parte-9-desafio-final-catálogo-de-20-vinhos)
+- [7. Desafio final: catálogo de 20 vinhos](#7-desafio-final-catálogo-de-20-vinhos)
   - [7.1 Seleção do catálogo](#71-seleção-do-catálogo)
   - [7.2 Tabela final](#72-tabela-final)
 
@@ -56,17 +74,21 @@ Todo o código, as saídas e os gráficos vêm do notebook [`analysis.ipynb`](an
 
 ```bash
 python -m venv .venv
+
+# Windows
 .venv\Scripts\activate
+# Mac e Linux
+source .venv/bin/activate
+
 pip install -r requirements.txt
-pip install seaborn
+jupyter notebook analysis.ipynb
 ```
 
-Depois, abra o `analysis.ipynb`, reinicie o kernel e rode todas as células (**Restart** + **Run All**).
-
-> O `requirements.txt` não lista o `seaborn`, por isso a instalação separada.
-> A reprodução foi verificada executando o notebook do início ao fim em um ambiente novo, criado só com esses comandos: todas as células rodam sem erro.
+No notebook, reinicie o kernel e rode todas as células em ordem (**Restart** + **Run All**). A reprodução foi verificada assim, num ambiente novo criado só com esses comandos: todas as células rodam sem erro.
 
 ## Base de dados
+
+O arquivo [`data/Red.csv`](data/Red.csv) está no repositório. São dados públicos do **Vivino** (aplicativo de avaliação de vinhos), com safras até 2019 e preços em euro.
 
 | Coluna | Descrição | Unidade |
 |---|---|---|
@@ -78,6 +100,8 @@ Depois, abra o `analysis.ipynb`, reinicie o kernel e rode todas as células (**R
 | `NumberOfRatings` | Quantidade de avaliações | avaliações |
 | `Price` | Preço | euro (€) |
 | `Year` | Safra | ano (`N.V.` = sem safra) |
+
+Cada análise abaixo segue o mesmo roteiro: **pergunta**, **conceitos**, **código**, **resultado** (com a identificação dos gráficos) e **interpretação**. Todo o código, as saídas e os gráficos vêm do notebook [`analysis.ipynb`](analysis.ipynb).
 
 ---
 
@@ -100,7 +124,6 @@ import pandas as pd
 import numpy as np 
 import matplotlib.pyplot as plt 
 import seaborn as sns
-print("deu bom")
 ```
 
 ```python
@@ -170,29 +193,29 @@ df.shape
 <summary>Ver saída (23 linhas)</summary>
 
 ```text
-                                     Name    Country               Region  \
-7309    Vineyards Cabernet Sauvignon 2019  Argentina              Mendoza   
-6401                         Crianza 2016      Spain                Rioja   
-2400                           Tinto 2018      Spain    Costers del Segre   
-3628             Tempranillo Reserva 2004      Spain     Ribera del Duero   
-339                          Fronsac 2015     France              Fronsac   
-7209              Poggiassai Toscana 2010      Italy              Toscana   
-3385  Les Cépages Cabernet Sauvignon 2017     France            Pays d'Oc   
-4453                           Ferro 2013      Italy              Toscana   
-6096             Châteauneuf-du-Pape 2013     France  Châteauneuf-du-Pape   
-546                 St. Henri Shiraz 2013  Australia      South Australia   
+                                      Name        Country              Region  \
+1249                              Red 2015   South Africa           Swartland   
+4026                      Tempranillo 2016          Spain               Rioja   
+7565                 Azagador Crianza 2016          Spain           La Mancha   
+6496    Conde de Valdemar Tempranillo 2016          Spain               Rioja   
+5279  Monte Clavijo Rioja Tempranillo 2016          Spain               Rioja   
+5868  Katzenbeisser Lemberger Trocken 2016        Germany         Württemberg   
+5297       Fincas Valdemacuco Crianza 2015          Spain    Ribera del Duero   
+6307                        Sassicaia 2010          Italy  Bolgheri Sassicaia   
+429         Colheita Alentejano Tinto 2015       Portugal          Alentejano   
+2013                              TD9 2017  United States         Napa Valley   
 
-                            Winery  Rating  NumberOfRatings   Price  Year  
-7309                      Trapiche     3.6              695    5.25  2019  
-6401                   Cune (CVNE)     3.6             5593    7.10  2016  
-2400                    La Boscana     3.6              208    8.32  2018  
-3628                Campos Goticos     4.1               29   25.20  2004  
-339    Château Moulin Haut-Laroque     4.0              109   22.37  2015  
-7209                Poggio Bonelli     3.9               68   21.51  2010  
-3385  Baron Philippe de Rothschild     3.3              279    8.78  2017  
-4453                      Collazzi     4.1               35   86.33  2013  
-6096   Clos des Papes (Paul Avril)     4.3              515   86.76  2013  
-546                       Penfolds     4.4             1165  109.13  2013
+                 Winery  Rating  NumberOfRatings   Price  Year  
+1249      Porseleinberg     4.1              145   58.39  2015  
+4026        Roca Morino     3.2               32    5.75  2016  
+7565  Pago de la Jaraba     3.8               74    7.25  2016  
+6496   Bodegas Valdemar     3.5              570    8.68  2016  
+5279   Castillo Clavijo     3.5              429    5.51  2016  
+5868          Lauffener     3.0               49    8.06  2016  
+5297   Bodegas Valdemar     4.0               43   19.79  2015  
+6307   Tenuta San Guido     4.6             5458  299.00  2010  
+429        Monte Cascas     3.6              112    9.65  2015  
+2013             Shafer     4.1              184   65.00  2017
 ```
 
 </details>
@@ -738,7 +761,9 @@ IQR:       27.46 €
 
 **Interpretação:**
 
-> a conclusão é que os 10% mais caros estão praticamente em outro nicho, vinhos de luxo, pois ultrapassam os 77 euros e chegam até 3400 euros, o que é centenas de vezes maior do que a média de valores  
+- Os 50% centrais custam entre 10,68 € e 38,14 € (IQR de 27,46 €): é a faixa de preço mais representativa.
+- Os 10% mais caros passam de 77 € e formam outro nicho, o de vinhos de luxo.
+- O vinho mais caro (3.410,79 €) custa cerca de 87 vezes a média (39,15 €).
 
 ### 3.4 Faixa de preço acessível
 
@@ -832,11 +857,15 @@ max       4.800000     20293.000000  3410.790000  2019.000000
 
 **Interpretação:**
 
-> aqui temos count sendo a quantidade de avaliacoes de vinhos, mean como a média aritmética quer indica a tendencia geral. O desvio padrao mostra o quanto os valores se afastam da média, ou seja, a dispersão baseado na média. Por esse valores conseguimos ter uma noção de quanto o consumidor médio está disposto a pagar nos vinhos, dado que apenas 10% ultrapassa de 77 euros.  
+- `count` é o número de valores preenchidos em cada coluna: 8.666 em todas, menos em `Year`, com 8.658, porque os 8 vinhos "N.V." viraram valor vazio na conversão para número.
+- `mean` é a média aritmética e indica a tendência geral; `std` (desvio padrão) mostra o quanto os valores se afastam da média.
+- Preço: média de 39,15 € e mediana (50%) de 18,20 €; 75% dos vinhos custam até 38,14 €. Isso dá uma noção de quanto o consumidor típico paga.
+- Nota: média 3,89, de 2,5 a 4,8, com desvio de só 0,31.
+- Número de avaliações: média 415 e mediana 157, com máximo de 20.293: poucos vinhos concentram muitas avaliações.
 
 ---
 
-## 4. Parte 6: análise univariada (gráficos)
+## 4. Análise univariada
 
 ### 4.1 Histograma do preço
 
@@ -867,8 +896,6 @@ plt.show()
 ```
 
 ```python
-import seaborn as sns
-import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
 mediana = df["Price"].median()
@@ -921,8 +948,9 @@ plt.show()
 
 **Interpretação:**
 
-> O gráfico deixa claro que a maior parte dos vinhos custa por volta de 20 euros.  
-> é possível notar uma assimetria também, cauda da direita é maior, representando uma assimetria de extrimidade.  
+- A maior parte dos vinhos custa por volta de 20 € (mediana de 18 €).
+- A distribuição é assimétrica à direita: a cauda dos preços altos é muito longa.
+- Na escala normal, quase todos os vinhos caem na primeira barra, qualquer que seja o número de bins; a escala logarítmica mostra melhor a distribuição.
 
 ### 4.2 Histograma da nota
 
@@ -936,10 +964,6 @@ plt.show()
 **Código:**
 
 ```python
-import pandas as pd
-import seaborn as sns
-import matplotlib.pyplot as plt
-
 df = pd.read_csv("data/Red.csv")
 nota = df["Rating"]
 
@@ -974,7 +998,8 @@ plt.show()
 
 **Interpretação:**
 
-> Melhora a vizualição para uma noção melhor da avaliação dos vinhos, no cado a média fica em 3.89, coerente com a distribuicao do grafico, que é simétrico. A maior diferença entre os preços é a simeteteria.  
+- A média é 3,89, coerente com o formato do gráfico, que é quase simétrico.
+- Essa é a principal diferença em relação ao preço, que é muito assimétrico.
 
 ### 4.3 Boxplot do preço e outliers
 
@@ -988,10 +1013,6 @@ plt.show()
 **Código:**
 
 ```python
-import pandas as pd
-import seaborn as sns
-import matplotlib.pyplot as plt
-
 df = pd.read_csv("data/Red.csv")
 preco = df["Price"]
 
@@ -1091,7 +1112,9 @@ Outliers: 824 de 8666 vinhos (9.5%)
 
 **Interpretação:**
 
-> A distribuição de pontos mostra como os vinhos estão distribuidos pelo preço e por sua incidencia. Sim, pode representar videos de luxo. O outlier negativo signifca que existem outliers apenas para os vinhos caros, pois o preço não pode ser negativo.  
+- 824 vinhos (9,5%) passam do limite superior de 79,34 € e são outliers.
+- Esses outliers são vinhos de luxo, não erros de cadastro: por isso nenhum registro foi removido.
+- O limite inferior é negativo (−30,51 €). Como preço não pode ser negativo, só existem outliers do lado dos vinhos caros.
 
 ### 4.4 Vinhos por país (top 10)
 
@@ -1191,7 +1214,9 @@ Portugal              230             2.7
 
 **Interpretação:**
 
-> Os vinhos se concentram 70% na europa, isso mostra uma grande concentracao em 3 paises, por fatores como clima e cultura do país. E com certeza é uma participacao real do mercado paRA OS 3 PRIMEIROS PRINCIPALMENTE.  
+- Itália, França e Espanha somam 69,8% da base; os 10 primeiros países somam 94,9%.
+- Uma explicação possível é o clima e a tradição vinícola desses países.
+- A base reflete os vinhos cadastrados no Vivino, não necessariamente a participação real de cada país no mercado.
 
 ### 4.5 Vinícolas com mais vinhos (top 10)
 
@@ -1342,9 +1367,9 @@ Zenato                        25616      14      Italy        24.39
 
 **Interpretação:**
 
-> Como nãso achei um parametro para comparar as vinuculas que mais vendem, estou criando esse parametro a seguir:  
-
-> Essa é uma estimativa das vinuculas que mais vendem baseado na quantidade de ratings, assim, não está batrendo com o grafico de vinicula com mais registros. Dessa forma, podemos ter uma intuicao para a conclusao de que não tem relação direta o número de cadastros com as vendas.  
+- A soma de avaliações é uma estimativa (proxy) de popularidade, não de vendas.
+- O ranking não coincide com o das vinícolas com mais vinhos na base: a San Marzano lidera, com 54.105 avaliações e só 19 vinhos, e a Errazuriz, que tem mais vinhos (40), fica fora do top 10.
+- Ter mais vinhos cadastrados não significa ser mais popular.
 
 ### 4.7 Distribuição do número de avaliações
 
@@ -1437,11 +1462,13 @@ Outliers: 909 vinhos
 
 **Interpretação:**
 
-> Isso mostra que no geral os vinhos são pouco avaliados, mostrando que aqueles "mais famosos" possuem uma quantidade muito maior de avaliações. é possivel avaliar isso pela distancia da media e da mediana, a media é o dobro, mostrandono desvio para a maioria dos vinhos que nao sao tao avaliados  
+- A maioria dos vinhos tem poucas avaliações: a mediana é 157.
+- Poucos vinhos muito famosos têm milhares de avaliações e puxam a média para 415, mais que o dobro da mediana.
+- 909 vinhos passam do limite de outlier (904 avaliações).
 
 ---
 
-## 5. Parte 7: análises bivariadas
+## 5. Análises bivariadas
 
 ### 5.1 Preço × nota
 
@@ -1567,8 +1594,10 @@ Vinhos de 100 € ou mais com nota até 4.0: 21
 
 **Interpretação:**
 
-> Os graficos mostram que no geral os vinhos mais caros sao melhor avaliados, mas não é exclusivo, existem vinhos mais baratos que tambem sao bem avalaiados, o que fica claro é a exclusividade de rating alto com o aumento do preço.  
-> O preço ajuda a prever o rating (ter uma noção), mas não é capaz de cravar.  
+- Em geral, vinhos mais caros têm notas maiores, mas não é regra: há 32 vinhos de até 20 € com nota 4,3 ou mais.
+- Notas muito altas ficam mais frequentes conforme o preço sobe.
+- Também há 21 vinhos de 100 € ou mais com nota até 4,0.
+- O preço ajuda a ter uma noção da nota, mas não permite cravá-la.
 
 ### 5.2 Número de avaliações × nota
 
@@ -1625,7 +1654,9 @@ Até 100 avaliações: 3217 vinhos | nota média 3.86 | notas de 2.5 a 4.8
 
 **Interpretação:**
 
-> Olhando para média de vinhos avaliados pelo numero de avaliacoes, não existe uma diferença tão grande, porem, quando olhamos para o padrão de variação, vemos algo interessante. A variação da média é de 3.86 até 4.01, sempre aumenta com diretamente proporcional com a quantidade de rantings. A dispersão é no sentido que os vinhos muito bem avaliados e muito mal avaliados, são no geral pouco avaliados, ou seja, poucas pessoas construiram aquela opinião, faz sentido ter uma oscilação tão grande. Os mais populares apresentam um bom custo benefício, nao sao tão caros, uma margem de 15 a 31 euros e estão em uma margem de vinhos bem avaliados, de 4.1 a 4.5  
+- A nota média muda pouco com a popularidade: 3,86 nos vinhos com até 100 avaliações e 4,01 nos que têm 5.000 ou mais.
+- A diferença está na dispersão: os vinhos pouco avaliados têm notas de 2,5 a 4,8, e os muito avaliados, de 3,4 a 4,7. Com poucas opiniões, a nota oscila mais.
+- Os 58 vinhos com 5.000 avaliações ou mais têm bom custo-benefício: preço mediano de 15,56 € e nota mediana de 3,95.
 
 ### 5.3 Preço × número de avaliações
 
@@ -1715,8 +1746,9 @@ Vinhos de 100 € ou mais: 548 | mediana de avaliações: 181
 
 **Interpretação:**
 
-> Não existe nenhuma relação de que os vinhos mais caros são mais avalidos, a média de avaliação para os vinhos de 10 a 100 euros são de 170 mais ou menos. O que muda são os extremos, pois existem vinhos muito pouco populares que não foram tão avaliados e nesse caso são vinhos baratos.  
-> Vale ressaltar que o maior alcance está nos vinhos acessíveis.  
+- Não há relação entre preço e número de avaliações (r = 0,01, ver seção 6.1).
+- Em todas as faixas de preço, a mediana fica entre 150 e 190 avaliações.
+- O maior alcance está nos vinhos acessíveis: 462 vinhos de até 20 € têm 1.000 avaliações ou mais.
 
 ### 5.4 Ranking de países: média × mediana do preço
 
@@ -1804,8 +1836,10 @@ Name: Price, dtype: float64
 
 **Interpretação:**
 
-> A principal diferença é pelo fato da média ser sensível a valores extremos enquanto a mediana não. Nesse caso, se sou um consumidor não muito rico de vinhos, aquele que não pode pagar 3400 euros em um vinho, faria MAIS SENTIDO eu apreciar os vinhos do Lebanon pela mediana dos preços, mas claro, não excluiria a frança porque nesse caso existem vinhos com um bom preço.  
-> Lembrando que alguns paises como a china, que possuem apenas 1 vinho, tem mediana igual a media  
+- A média é sensível a valores extremos; a mediana não.
+- Pela média, a França lidera (63,16 €), puxada pelos vinhos de luxo. Pela mediana, o Líbano fica em primeiro (36,94 €).
+- Para um consumidor que não pagaria milhares de euros num vinho, a mediana representa melhor o preço típico de cada país. Mesmo assim, a França também tem opções de bom preço.
+- Países com 1 vinho, como a China, têm média igual à mediana: a amostra é pequena demais para comparar.
 
 ### 5.5 Ranking de países pela nota (mínimo de 30 registros)
 
@@ -1904,67 +1938,11 @@ Germany              3.79         248
 
 **Interpretação:**
 
-> Bom, pelo motivo da diferença ser claro, conseguimos concluir que amostras pequenas podem causar um grande desvio no ranking.  
+- Sem filtro, o topo tem países com pouquíssimos vinhos: Moldávia (8), Líbano (15), Geórgia (5) e Croácia (2).
+- Com o mínimo de 30 registros, lideram Estados Unidos (3,95), França (3,94) e Itália (3,92).
+- Amostras pequenas podem distorcer muito um ranking.
 
-### 5.6 Preço nos 5 países com mais registros
-
-**Pergunta:** Como o preço varia entre os 5 países com mais vinhos?
-
-**Conceitos:**
-
-- Boxplot por grupo: compara mediana, dispersão e outliers entre países.
-
-**Código:**
-
-```python
-top5 = df["Country"].value_counts().head(5).index
-df_top5 = df[df["Country"].isin(top5)]
-
-print(df_top5.groupby("Country")["Price"].median().sort_values())
-
-fig, axes = plt.subplots(2, 1, figsize=(12, 8))
-
-sns.boxplot(data=df_top5, x="Price", y="Country", order=top5, ax=axes[0])
-axes[0].set_title("Preços por país (todos os valores)")
-axes[0].set_xlabel("Preço (€)")
-axes[0].set_ylabel("País")
-
-sns.boxplot(data=df_top5, x="Price", y="Country", order=top5, ax=axes[1])
-axes[1].set_xlim(0, 200)
-axes[1].set_title("Zoom: até 200 €")
-axes[1].set_xlabel("Preço (€)")
-axes[1].set_ylabel("País")
-
-plt.tight_layout()
-plt.show()
-```
-
-**Resultado:**
-
-```text
-Country
-Spain            13.925
-South Africa     15.670
-Italy            17.450
-United States    25.535
-France           31.960
-Name: Price, dtype: float64
-```
-
-![Preços por país (todos os valores) e Zoom: até 200 €](imagens/5_6_preco_nos_5_paises_com_mais_registros.png)
-
-| Elemento | Descrição |
-|---|---|
-| Título | Preços por país (todos os valores) e Zoom: até 200 € |
-| Eixo X | Preço (€) |
-| Eixo Y | País |
-| Legenda | Não se aplica: os países estão nomeados no eixo Y |
-
-**Interpretação:**
-
-> menor mediana é da espanha com 13,92 e o maior da frança com 31. Podemos observar pela caixa da frança que é mais longa, que ela tem uma variedade de preços maiores. Espanha, africa do sul e italia conentram os precós acessiveis abaixo de 20 dólares.  
-
-### 5.7 Preço por safra
+### 5.6 Preço por safra
 
 **Pergunta:** Safras mais antigas são mais caras? Como a quantidade de vinhos muda com o ano?
 
@@ -2060,7 +2038,7 @@ Safras de 2010 em diante: 8130 vinhos
 
 </details>
 
-![Preço médio por safra e Quantidade de vinhos por safra](imagens/5_7_preco_por_safra.png)
+![Preço médio por safra e Quantidade de vinhos por safra](imagens/5_6_preco_por_safra.png)
 
 | Elemento | Descrição |
 |---|---|
@@ -2071,11 +2049,13 @@ Safras de 2010 em diante: 8130 vinhos
 
 **Interpretação:**
 
-> Podemos obeservar que sim, sefras mais antigas concentram uma agregação de valor muito maior, pela curva do primeiro gráfico, observamos que as safras de 1995 possuem menos dados, portanto tem uma pertubação muito maior, porem, a partir de 95 é possível obeservar um evento no qual o os preços caem ao decorrer dos anos, faz sentido pelo fato de o vinho envelhecer bem, tornando-se mais valioso. Existe também o fator de raridade por ser mais antigo.  
->
-> No segundo gráfico é possível ver que a produção de vinhos aumentou quase 7x no pico próximo de 2015 comparado aos anos anteriores de 2010. A queda proxima de 2020 pode ter sido causada por um problema de coleta de dados mesmo, pois os vinhos demorar até serem coletados e produzidos, provavelmente nao deu tempo de entrar os novos preços.  
+- Safras mais antigas têm preço médio muito maior.
+- Antes de 1995 há de 1 a 3 vinhos por safra, por isso a curva oscila tanto.
+- A partir de 1995, o preço médio cai conforme a safra fica mais recente. Uma explicação possível é que vinhos envelhecidos ganham valor e ficam mais raros, mas os dados não permitem afirmar a causa (ver seção 6.2).
+- O segundo gráfico mostra quantos vinhos de cada safra estão na base, e não a produção mundial: de 174 vinhos da safra 2010 para 1.776 da safra 2016, cerca de 10 vezes mais.
+- A queda em 2019 (116 vinhos) tem uma explicação possível na coleta: safras recentes ainda não tinham chegado ao mercado nem ao Vivino.
 
-### 5.8 Vinícolas mais bem avaliadas (mínimo de 10 registros)
+### 5.7 Vinícolas mais bem avaliadas (mínimo de 10 registros)
 
 **Pergunta:** Quais vinícolas com pelo menos 10 vinhos têm a maior nota média?
 
@@ -2158,7 +2138,7 @@ Schola Sarmenti                           3270
 
 </details>
 
-![Top 10 vinícolas por nota média (com 10+ vinhos)](imagens/5_8_vinicolas_mais_bem_avaliadas_minimo_de_10_registros.png)
+![Top 10 vinícolas por nota média (com 10+ vinhos)](imagens/5_7_vinicolas_mais_bem_avaliadas_minimo_de_10_registros.png)
 
 | Elemento | Descrição |
 |---|---|
@@ -2169,9 +2149,11 @@ Schola Sarmenti                           3270
 
 **Interpretação:**
 
-> é possível observar que o preco médio da maior parte dessas viniculas é alto, ou seja, viniculas de luxo, está condizente com o fato de ser as viniculas mais bem pontuadas. O melhor custop beneficio fica com a Schola Sarmenti com rating 4.25 e preco medio 15.47. é um indicador que faz muito sentindo pensando em comprar um vinho bem avaliado, com média de preço baixo, seria possível otimizar o custo-benefício  
+- A maioria das vinícolas do top 10 tem preço mediano alto, acima de 90 €: são vinícolas de luxo, o que combina com notas altas.
+- O melhor custo-benefício é a Schola Sarmenti: nota média 4,25 e preço mediano de 15,47 €.
+- Combinar nota alta com preço baixo é um bom critério de escolha, usado no desafio final.
 
-### 5.9 Preço nos 5 países com mais registros (com quartis e IQR)
+### 5.8 Preço nos 5 países com mais registros
 
 **Pergunta:** Qual país tem o menor preço mediano e qual tem a maior variedade de preços?
 
@@ -2233,7 +2215,7 @@ United States  45.16
 France         49.42
 ```
 
-![Preços por país (todos os valores) e Zoom: até 200 €](imagens/5_9_preco_nos_5_paises_com_mais_registros_com_quartis_e_iqr.png)
+![Preços por país (todos os valores) e Zoom: até 200 €](imagens/5_8_preco_nos_5_paises_com_mais_registros.png)
 
 | Elemento | Descrição |
 |---|---|
@@ -2244,21 +2226,13 @@ France         49.42
 
 **Interpretação:**
 
-> Vale ressaltar que o próximo já apareceu putras vezes aqui  
-
-> Menor preço mediano é o da espanha com 13.92 euros. E como já vimos antes a que apresenta a amior variedade de preços é a frança.  
-> Na qual a França possui:  
-> Caixa mais larga  
-> maior desvio padrao  
-> maior amplitude  
-> maior quantidade de outlier (vinhos de luxo)  
->
->
-> Percebi que eu só variei e fiz a mesma pergunta dnv  
+- A menor mediana é a da Espanha (13,92 €) e a maior, a da França (31,96 €).
+- Espanha, África do Sul e Itália concentram preços acessíveis, com medianas abaixo de 20 €.
+- A França tem a maior variedade de preços: caixa mais larga (IQR de 49,42 €), maior desvio padrão (132,75 €), maior amplitude e mais outliers (vinhos de luxo).
 
 ---
 
-## 6. Parte 8: correlação
+## 6. Correlação
 
 ### 6.1 Matriz de correlação (Pearson)
 
@@ -2307,7 +2281,13 @@ NumberOfRatings   0.01    0.08             1.00
 
 **Interpretação:**
 
-> Esse foi um que eu tive mais dúvida, principalmente na interpretação, mas pelo que eu entendi aqueles com numero mais alto positivo possuem indicadores melhores, só é necessario desconsiderar a diagonal prinicpal, pois sempre será `1.00. Ou seja,o diagrama de Pearson mostra se uma variável aumenta diretamente proporcional a outra e os numeros de -1 a 1 mostram isso com mais clareza. é importante ressaltar que o pearson só relaciona em linha reta, se uma das variaveis apresenta uma curva o r pode acabar fugindo do esperado. Além disso, olhando separadamente para os indices, conseguimos relacionar com o que vimos antes, por exemplo a relação preçoXnota.  
+- O coeficiente de Pearson (r) vai de −1 a 1 e mede a força e a direção da relação linear entre duas variáveis.
+- r positivo: as duas sobem juntas. r negativo: uma sobe enquanto a outra desce. Perto de 0: não há relação linear.
+- Um r de −0,8 indica uma relação tão forte quanto um r de 0,8, só que inversa.
+- A diagonal principal sempre vale 1,00 (cada variável com ela mesma) e não entra na análise.
+- Preço × nota: r = 0,45, relação positiva moderada, coerente com o gráfico de dispersão da seção 5.1.
+- Preço × avaliações (0,01) e nota × avaliações (0,08): praticamente sem relação linear.
+- Pearson só capta relações em linha reta; se a relação for curva, o r pode subestimá-la.
 
 ### 6.2 Correlação × causalidade
 
@@ -2321,27 +2301,16 @@ NumberOfRatings   0.01    0.08             1.00
 
 **Interpretação:**
 
-> Preço e nota andam juntos?  
-> 1- Correlacao é associação, ou seja, quando duas coisas aparecem juntas, já causalidade é quando alterar um fator provoca a mudança em outro. São muito próximos, mas existe uma diferença.  
->
-> Alguns fatos que podem ajudar nesse raciocínio:  
->     A França tem boas notas e vinhos caros  
->     No geral, viniculas bem avaliadas são famosas e possuem um alto valor médio para os seus vinhos (listamos as 10 viniculas mais bem avaliadas anteriormente)  
->
-> O que guia, a nota faz o preço subir ou ao contrário?  
->         existem 32 vinhos de até 20 euros com (ranting 4.3)  
->         21 vinhos de 100 euros com (ranting 4.0)  
->         E acima de 100, a nota praticamente para de subir  
-> Ou seja, se o preço garantisse a nota, essas excessoes dos vinhos de 100 euros não existiriam e a nota iria subir apenas (vimos isso no grafico scatterplot de preco a ranting)  
->
-> Não é possívewel concluir a casualidade pelo fato de que:  
->     Não existe nenhum experimento aumentando e preço e medindo a nota depois  
->     A base está comparando vinhos diferentes.  
->     Existem variaveis que seriam extremamente relevantes faltando, como: Uva, metodod de producao, markenting, como funcioan a procura por avaliacao, quais os criterios de uma avaliacao.  
+- Correlação é associação: duas variáveis aparecem juntas. Causalidade é quando mudar uma provoca a mudança na outra.
+- Preço e nota andam juntos: a França tem notas altas e vinhos caros, e as vinícolas mais bem avaliadas são famosas e têm preços altos (seção 5.7).
+- Mas o preço não garante a nota: há 32 vinhos de até 20 € com nota 4,3 ou mais e 21 vinhos de 100 € ou mais com nota até 4,0.
+- Também não dá para saber a direção: a nota alta pode fazer o preço subir, e não o contrário.
+- Não é possível concluir causalidade porque não houve experimento (mudar o preço e medir a nota depois), a base compara vinhos diferentes entre si e faltam variáveis importantes, como uva, método de produção, marketing e os critérios de quem avalia.
+- Para testar causa, seria preciso um experimento controlado, como um teste A/B.
 
 ---
 
-## 7. Parte 9: desafio final, catálogo de 20 vinhos
+## 7. Desafio final: catálogo de 20 vinhos
 
 ### 7.1 Seleção do catálogo
 
@@ -2361,7 +2330,7 @@ VERMELHO = "#c8102e"
 PRETO = "#000000"
 CINZA = "#bdbdbd"
 
-PRECO_MAXIMO = 60  #pensei nesse valor para deixar minimamente acessivel, pensando que existem apreciadores que pagariam mais caro por alguns vinhos melhor avaliados
+PRECO_MAXIMO = 60  # teto para manter o catálogo acessível (86% da base custa até 60 €) e ainda ter uma faixa superior
 
 
 ranking = df[df["Price"] <= PRECO_MAXIMO].groupby("Country").agg(
@@ -2371,7 +2340,7 @@ ranking = df[df["Price"] <= PRECO_MAXIMO].groupby("Country").agg(
 ranking = ranking[ranking["quantidade"] >= 30].sort_values("nota_media", ascending=False).round(2)
 ranking.head(8)
 
-#escolha dos paises baseado no ranking dos vinhos 
+# escolha dos países com base no ranking de nota dos vinhos até 60 €
 
 EUROPA = ["Italy", "Portugal"]
 FORA_EUROPA = ["United States", "South Africa"]
@@ -2383,7 +2352,8 @@ df.loc[df["Country"].isin(FORA_EUROPA), "Continente"] = "Fora da Europa"
 origem = df[df["Country"].isin(PAISES)].copy()
 print(f"Vinhos dos 4 países: {len(origem)} ({len(origem) / len(df):.1%} da base)")
 
-#escolhi 2 paises da europa (por serem melhores avaliados e possuirem uma historia, dando uma confiança maior para o consumidor e dois paises fora pensando em possiveis problemas na rota maritima, para não atrapalhar 100% os meus negócios)
+# 2 países da Europa (bem avaliados e com tradição, o que passa confiança ao consumidor)
+# e 2 de fora da Europa (diversifica o risco: um problema numa rota de transporte não para todo o negócio)
 
 origem.loc[origem["Price"] <= 15, "Faixa"] = "Entrada (até 15 €)"
 origem.loc[(origem["Price"] > 15) & (origem["Price"] <= 40), "Faixa"] = "Intermediário (15–40 €)"
@@ -2393,7 +2363,7 @@ FAIXAS = ["Entrada (até 15 €)", "Intermediário (15–40 €)", "Superior (40
 
 print(f"Vinhos dos 4 países que custam até {PRECO_MAXIMO} €: {(origem['Price'] <= PRECO_MAXIMO).mean():.1%}")
 
-#limitando a faixa de preço dos vinhos em até 60 dolarews, priorizei o valor e nao o rating
+# preço limitado a 60 €: a prioridade é o valor acessível, não só a nota
 
 
 candidatos = origem[
@@ -2408,7 +2378,7 @@ candidatos = candidatos[candidatos["Year"] >= 2012]
 
 print(f"Candidatos após os filtros: {len(candidatos)}")
 
-#filtro de qualidade aplicado, com notas superiores a 4.0
+# filtros de qualidade (nota 4,0 ou mais) e de confiança (500 avaliações ou mais, safra de 2012 em diante)
 
 candidatos = candidatos.sort_values(["Rating", "Price"], ascending=[False, True])
 candidatos = candidatos.groupby("Winery").head(1)
@@ -2419,7 +2389,7 @@ print(f"Candidatos após as regras de diversidade: {len(candidatos)}")
 
 candidatos.groupby(["Country", "Faixa"]).size().unstack(fill_value=0)
 
-#assim como no topico 7, onde exploramos os vinhos baratos com uima boa avaliacao, aqui estamos procurando algo parecido, incluindo bons vinhos do custo benefico no catalogo
+# como na seção 5 (vinhos baratos e bem avaliados), a ideia é priorizar custo-benefício em cada faixa
 
 
 entrada = candidatos[candidatos["Faixa"] == "Entrada (até 15 €)"].groupby("Country").head(2)
@@ -2432,7 +2402,7 @@ catalogo = catalogo.sort_values(["Continente", "Country", "Price"])
 print(f"Total de vinhos no catálogo: {len(catalogo)}")
 catalogo[["Continente", "Country", "Faixa", "Name", "Region", "Winery", "Year", "Rating", "NumberOfRatings", "Price"]]
 
-#essa foi a selecao dos 20 vinhos. 
+# seleção final: 20 vinhos
 
 
 acessivel = origem[origem["Price"] <= PRECO_MAXIMO]
@@ -2446,7 +2416,7 @@ resumo = pd.DataFrame({
 print(f"Regiões diferentes no catálogo: {catalogo['Region'].nunique()}")
 resumo
 
-#assim como no exemplo de dispersao, olhar para as distribuicoes assimetricas
+# comparação do catálogo com todos os vinhos dos 4 países até 60 €
 
 
 fig, ax = plt.subplots(figsize=(11, 6))
